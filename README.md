@@ -1,18 +1,18 @@
 # login-ui-test · 登录模块 UI 自动化（M4）
 
-> **本项目是 M4 阶段（2026-12-21 – 2027-01-10）的代码仓。** 12/22 起写代码，第一条 `first_ui.py` 已跑通（见下表）。
+> **本项目是 M4 阶段（2026-12-21 – 2027-01-10）的代码仓。** 12/22 第一条 `first_ui.py` → 12/23 8 定位 + 6 条用例 → 12/25 PO 封装 + 报告 + 推 GitHub（见下表）。
 > 计划：`..\01_计划文档\本周计划_12-21至12-24.md`（M4 前 4 天，12h）· 进度唯一真源：`..\00_从这里开始.md` §〇
 
 ## 一句话
 
 用 **Selenium + Page Object** 对登录页做 UI 自动化：8 个定位 → 6 条 UI 用例全绿 → 封装 `LoginPage` → `pytest --html=report.html` 出报告。
 
-## 状态（2026-12-22）
+## 状态（2026-12-25）
 
 | 项 | 状态 |
 |---|---|
-| 仓库 | 本地 `git init` 已做（main 分支，初始提交 58cf40b），**GitHub 远期待建**（建好后把 URL 填这里）；`first_ui.py` / `first_login.png` 尚未 commit |
-| 代码 | **6 条 UI 用例全绿（12/23，`pytest -v` 6 passed in 57.22s）**：`test_ui_login.py`（fixture 每条用例新 driver + `finally: d.quit()`；helper `login()` / `get_msg()`）= ①成功进首页 ②密码错「账号或密码错误」③账号空「请输入账号」④验证码错「验证码错误」⑤`test_01` 首登跳改密页 ⑥退出回登录页；`locators_demo.py` 8 种定位各实测一次（见下「8 定位实测」）。更早：`first_ui.py` 第一条跑通（12/22）。**PO 封装 / 报告 / GitHub 远期待做** |
+| 仓库 | 本地 **commit `b27c9aa`（12/25，7 files，226 insertions）**；GitHub **`https://github.com/henryz1818/login-ui-test`** 已推送（main 跟踪 origin/main）。`report.html` 本地生成不入库（`.gitignore` 排除），`ui-report.png` 入库作证据 |
+| 代码 | **M4 第 1 周闭环**：`pages/login_page.py`（**PO 封装 12/25**）+ `test_ui_login.py`（6 条用例改调 LoginPage，**12/25 `pytest -v` 6 passed in 00:00:29**，报告 `report.html`、截图 `ui-report.png` 6 行 Passed）+ `locators_demo.py` 8 定位 + `first_ui.py` 起步（12/22） |
 | selenium | **4.21.0 已装**进 Anaconda py3.8（`G:/Desktop/instrument/Anaconda3/Anaconda3--python3.8.8/python.exe`；系统/内置 Python 3.13 里没有）；本机 Chrome 158 |
 
 ## 计划节奏（12/21–12/24，以周计划为准）
@@ -22,7 +22,39 @@
 | 12/21 | 重扫岗位 + 投 3 家 + Selenium 第一行 —— **实况：12/21 只出了简历 v1，未做；顺延** |
 | 12/22 | 装 selenium + 第一条跑通 ✅；**8 定位顺延到 12/23** |
 | 12/23 | **8 定位 + 6 条用例 ✅**（16:15，`6 passed in 57.22s`）；投递段见入口 §〇 |
-| 12/24 | 封装 `LoginPage`（open / input_account / input_password / input_captcha / submit / get_message）+ `pytest --html=report.html` + 建 GitHub 仓 `login-ui-test` + 投余下凑本周 10 家 |
+| 12/24 | 封装 `LoginPage` + `pytest --html=report.html` + 建 GitHub 仓 `login-ui-test` + 投余下凑本周 10 家 —— **实况：12/24 只出了简历 v1.1，本行全部顺延到 12/25；投递未做** |
+| 12/25 | **PO 封装 + 6 条用例改调 PO + 报告 + commit `b27c9aa` + push `login-ui-test` ✅**（pytest 6 passed 00:00:29）；投递仍 0 家（见入口 §〇） |
+
+## 目录结构
+
+```
+10_M4_UI自动化\
+├─ pages\login_page.py      PO：定位器（类属性）+ 动作方法 + 读取方法，不含断言
+├─ test_ui_login.py         6 条 UI 用例：fixture（driver / page）+ 断言都在这层
+├─ locators_demo.py         8 种定位各试一次的演示脚本（12/23）
+├─ first_ui.py              第一条起步脚本（12/22，手敲，保留对照）
+├─ first_login.png          first_ui.py 跑通截图（首页·admin_01）
+├─ report.html              pytest --html 报告（本地生成，不入库）
+├─ ui-report.png            报告整页截图（6 行 Passed，入库证据）
+├─ README.md / .gitignore
+```
+
+## PO 分层说明
+
+| 层 | 在哪 | 放什么 | 不放什么 |
+|---|---|---|---|
+| 定位器层 | `LoginPage` 类属性（`ACCOUNT` / `PASSWORD` / `CAPTCHA` / `CAPTCHA_CODE` / `SUBMIT` / `MSG` / `H1` / `LOGOUT`） | 8 组 `(By.XXX, "值")` 元组；页面改版只改这里 | 不写流程 |
+| 动作层 | `LoginPage` 方法：`open` / `input_account` / `input_password` / `input_captcha` / `submit` / `login`（组合动作）/ `logout` | 显式等待 + 填值 + 点击；`input_captcha(None)` 现读明文验证码 | **不放 assert** |
+| 读取层 | `get_message()`（等 `.msg` 可见并取文案）、`get_title()`（`h1` 文案）、`wait_url(part)`（等 URL 包含并返回 self 供链式调用） | 只返回页面事实 | 不判断对错 |
+| 断言层 | `test_ui_login.py` 里的 `assert` | 期望值全部在测试层：文案、标题、跳转路径、当前用户 | — |
+
+等待策略：**只用显式等待** `WebDriverWait + expected_conditions`，全项目无 `time.sleep`；每条用例新开 `driver`（新 session）并在 `finally: d.quit()` 收尾 → 失败次数不累计、不触发 5 次锁号，断言失败也不会残留 Chrome 窗口。
+
+## 已知限制 / 缺陷
+
+1. **明文验证码是靶场简化**：登录页把验证码数字直接印在 `<code>` 里，所以脚本能 `p code` 读出来；生产系统是图片/短信/行为验证码，**不能照搬**，真实项目里要用测试环境万能码、关闭验证码或 mock。
+2. **报告只留本地**：`report.html` 被 `.gitignore` 排除（体积大、可重生），仓库里放 `ui-report.png` 截图作证据；要看明细需本地重跑。
+3. **单浏览器**：只在 Chrome 158 上跑过，未做多浏览器/无头模式兼容性验证。
 
 ## 定位器备忘（2026-12-22 F12 核对：靶场页面没有任何 id）
 
@@ -67,15 +99,20 @@
 4. **验证码现读现填** —— 每次 `driver.get` 换新码、60 秒过期；手抄的旧码报「验证码错误」/「验证码已失效」
 5. **5 次失败锁 60 秒** —— 同一 session 连续失败 5 次 →「账号已锁定，请 60 秒后再试」；每条用例用新 driver（新 session）可避开互相影响
 6. **截图是相对路径** —— `save_screenshot("first_login.png")` 落在当前工作目录，必须先 `cd 10_M4_UI自动化` 再跑
-7. **`driver.quit()` 没包 `try/finally`** —— 断言失败时 Chrome 窗口会残留；12/23 改 pytest fixture（`yield driver`）时解决
+7. **`driver.quit()` 没包 `try/finally`** —— 断言失败时 Chrome 窗口会残留（`first_ui.py` 的历史问题；12/23 起 `test_ui_login.py` 用 `yield driver` + `finally: d.quit()` 已解决）
+8. **报告表格由页面脚本渲染** —— pytest-html 4.1.1 的行是打开后由 JS 填充的；截图/预览要等 1 秒再截，且窗口高度够（否则只截到表头，见 `ui-report.png` 1200×640 整页版）
+9. **报告里的 `SSL handshake failed` / `DevTools listening` 噪音** —— Chrome 后台探测，忽略
+10. **手敲常见笔误** —— `find_element` vs `find_elements`；`By.CSS_SELECTOR` 全大写且 `.msg` 别漏点；类属性名要和方法里用的名字一致（`ACCOUNT`/`CAPTCHA_CODE`）；`self` 别写成 `sefl`；同名 fixture 别写两遍还漏掉 `page`
 
 ## 跑法（3 行）
 
 ```bash
 PY="G:/Desktop/instrument/Anaconda3/Anaconda3--python3.8.8/python.exe"
-cd "G:/Users/henryz/WorkBuddy/软件测试求职/05_代码" && "$PY" login_demo.py     # 终端 A 常驻
-cd "G:/Users/henryz/WorkBuddy/软件测试求职/10_M4_UI自动化" && "$PY" first_ui.py  # 终端 B 跑
+cd "G:/Users/henryz/WorkBuddy/软件测试求职/05_代码" && "$PY" login_demo.py                          # 终端 A 常驻：起靶场 8765
+cd "G:/Users/henryz/WorkBuddy/软件测试求职/10_M4_UI自动化" && "$PY" -m pytest test_ui_login.py -v --html=report.html --self-contained-html   # 终端 B：6 passed + 出报告
 ```
+
+单跑起步脚本：`"$PY" first_ui.py`；8 定位演示：`"$PY" locators_demo.py`。
 
 ## 目录约定（写之前先看）
 
